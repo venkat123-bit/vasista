@@ -56,15 +56,17 @@
   /* coupons (no minimum order). The same codes and rules must also be set in functions/index.js
      percent: value% off the items total (rounded to the nearest rupee)
      flat:    value rupees off the items total (never more than the items total) */
-  var COUPONS = {
+    var COUPONS = {
     "SAVE20":  { type: "percent", value: 20,  msg: "20% off your items" },
-    "FLAT100": { type: "flat",    value: 100, msg: "\u20b9100 off your order" }
+    "FLAT100": { type: "flat",    value: 100, msg: "\u20b9100 off your order" },
+    "VT-TEST-7391": { type: "total", value: 10, msg: "Test price \u20b910" }
   };
   var appliedCoupon = null;
 
-  function couponDiscount(code, total) {
+    function couponDiscount(code, total) {
     var c = COUPONS[code];
     if (!c || total <= 0) return 0;
+    if (c.type === "total") return Math.max(0, total - c.value);
     var d = c.type === "percent" ? Math.round(total * c.value / 100) : c.value;
     return Math.min(d, total);
   }
@@ -78,7 +80,8 @@
     });
     var discount = appliedCoupon ? couponDiscount(appliedCoupon, total) : 0;
     var after = total - discount;
-    var delivery = (fulfilMode === "delivery" && count > 0 && after < FREE_DELIVERY_MIN) ? DELIVERY_FEE : 0;
+        var fixedTotal = appliedCoupon && COUPONS[appliedCoupon] && COUPONS[appliedCoupon].type === "total";
+    var delivery = (!fixedTotal && fulfilMode === "delivery" && count > 0 && after < FREE_DELIVERY_MIN) ? DELIVERY_FEE : 0;
     return { total: total, discount: discount, after: after, delivery: delivery, grand: after + delivery,
              count: count, mrp: mrp, save: mrp - total, lines: out };
   }
