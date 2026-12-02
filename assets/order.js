@@ -9,7 +9,7 @@
      ===================================================================== */
   // Cart total (in rupees) above which delivery is free. Set to 0 to hide the
   // "Add ₹X more for FREE Delivery" message and the free-delivery hero slide.
-  var FREE_DELIVERY_MIN = 400;
+  var FREE_DELIVERY_MIN = 299;
 
   // Per-product extras, keyed by the EXACT product name used in catalog.js.
   //   badge:  small label on the photo, e.g. "Bestseller", "New Arrival", "Healthy Choice"
