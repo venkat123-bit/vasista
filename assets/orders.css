@@ -1,0 +1,83 @@
+/* My Orders, Order details, Admin. Uses the site's colour variables so dark mode just works. */
+.op{max-width:860px;margin:0 auto;padding:22px 16px 120px;font-family:'Work Sans',sans-serif;color:var(--ink)}
+.op h1{font-family:'Cormorant Garamond',serif;font-size:2rem;margin:6px 0 4px;color:var(--green-deep)}
+.op .sub{margin:0 0 18px;opacity:.75}
+.op-card{background:var(--paper);border:1px solid var(--cream-line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:var(--shadow-sm)}
+.op-card h3{margin:0 0 10px;font-size:1.05rem}
+.op-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:.95rem}
+.op-row.tot{border-top:1px dashed var(--cream-line);margin-top:6px;padding-top:10px;font-weight:700;font-size:1.05rem}
+.op-empty{text-align:center;padding:40px 16px;opacity:.8}
+.op-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--green-deep);background:var(--green-deep);color:#f7f1e3;font:600 .95rem 'Work Sans',sans-serif;cursor:pointer;text-decoration:none}
+.op-btn.ghost{background:transparent;color:var(--green-deep)}
+.op-btn.danger{background:transparent;color:var(--maroon);border-color:var(--maroon)}
+.op-btn:disabled{opacity:.55;cursor:default}
+html[data-theme="dark"] .op-btn{color:#0e1612;background:#2f8a63;border-color:#2f8a63}
+html[data-theme="dark"] .op-btn.ghost,html[data-theme="dark"] .op-btn.danger{background:transparent}
+html[data-theme="dark"] .op-btn.ghost{color:#8fd1b0}
+/* order list cards */
+.ol-card{display:block;text-decoration:none;color:inherit}
+.ol-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.ol-id{font-weight:700;letter-spacing:.2px}
+.ol-meta{font-size:.88rem;opacity:.75}
+.ol-items{font-size:.92rem;margin:8px 0 0}
+/* status badge */
+.ob{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.ob-go{background:rgba(201,163,75,.22);color:#7a5a10}
+.ob-ok{background:rgba(29,107,63,.14);color:#1d6b3f}
+.ob-bad{background:rgba(124,31,43,.12);color:var(--maroon)}
+.ob-warn{background:rgba(220,120,30,.16);color:#9a4d00}
+html[data-theme="dark"] .ob-go{color:#e3c274}html[data-theme="dark"] .ob-ok{color:#8fd1b0}html[data-theme="dark"] .ob-warn{color:#f0a860}
+/* confirmation banner */
+.op-ok{text-align:center;border-color:rgba(29,107,63,.35);background:rgba(29,107,63,.07)}
+.op-ok .tick{width:54px;height:54px;border-radius:50%;background:#1d6b3f;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:1.7rem}
+.op-ok .big{font-size:1.35rem;font-weight:700;margin:2px 0}
+.op-ok .oid{display:inline-block;margin:8px 0;padding:6px 14px;border-radius:10px;background:var(--paper);border:1px dashed var(--gold);font-weight:700;letter-spacing:.5px}
+/* timeline */
+.tl{list-style:none;margin:6px 0 0;padding:0}
+.tl li{position:relative;display:flex;gap:14px;padding:0 0 22px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:9px;top:20px;bottom:-2px;width:2px;background:var(--cream-line)}
+.tl li:last-child::before{display:none}
+.tl-dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--cream-line);background:var(--paper);position:relative;z-index:1}
+.tl-body b{display:block;font-size:.97rem}.tl-body small{display:block;opacity:.7;font-size:.82rem}
+.tl-body em{display:block;font-style:normal;font-size:.86rem;margin-top:2px;color:var(--green-deep)}
+.tl-done .tl-dot{background:#1d6b3f;border-color:#1d6b3f}
+.tl-done::before{background:#1d6b3f!important}
+.tl-now .tl-dot{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 5px rgba(201,163,75,.28)}
+.tl-todo .tl-body{opacity:.5}
+.tl-cancel .tl-dot{background:var(--maroon);border-color:var(--maroon)}
+.tl-cancel .tl-body b{color:var(--maroon)}
+.op-note{font-size:.88rem;padding:10px 12px;border-radius:10px;background:rgba(201,163,75,.14);margin:10px 0 0}
+.op-lines{width:100%;border-collapse:collapse;font-size:.92rem}
+.op-lines td{padding:6px 0;border-bottom:1px solid var(--cream-line);vertical-align:top}
+.op-lines td:last-child{text-align:right;white-space:nowrap}
+.op-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+/* ---------- admin ---------- */
+.ad{max-width:1100px}
+.ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.ad-stat{background:var(--paper);border:1px solid var(--cream-line);border-radius:14px;padding:12px}
+.ad-stat b{display:block;font-size:1.5rem;color:var(--green-deep)}.ad-stat span{font-size:.8rem;opacity:.75}
+.ad-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.ad-tab{padding:8px 14px;border-radius:999px;border:1px solid var(--cream-line);background:var(--paper);color:var(--ink);font:600 .85rem 'Work Sans',sans-serif;cursor:pointer}
+.ad-tab.on{background:var(--green-deep);color:#f7f1e3;border-color:var(--green-deep)}
+.ad-tab i{font-style:normal;opacity:.75;margin-left:4px}
+.ad-tools input[type=search],.ad-tools select,.ad-note{padding:9px 12px;border-radius:10px;border:1px solid var(--cream-line);background:var(--paper);color:var(--ink);font:inherit}
+.ad-order{border-left:4px solid var(--gold)}
+.ad-order.new{border-left-color:#d4472f}
+.ad-order.done{border-left-color:#1d6b3f}.ad-order.cx{border-left-color:var(--maroon);opacity:.8}
+.ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.ad-grid{grid-template-columns:1fr}}
+.ad-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.ad-note{flex:1;min-width:140px}
+.ad-link{color:var(--green-deep);font-weight:600}
+html[data-theme="dark"] .ad-link{color:#8fd1b0}
+#ad-map{height:420px;border-radius:14px;border:1px solid var(--cream-line);margin-bottom:14px}
+.ad-warn{background:rgba(212,71,47,.12);color:#b23a24;padding:8px 10px;border-radius:8px;font-size:.88rem;margin-top:8px}
+.ad-gate{max-width:420px;margin:60px auto;text-align:center}
+/* print: delivery sheet */
+@media print{
+  .navbar,.mobile-panel,.bn,.bp,.hdr-icons,.ad-tools,.ad-stats,#ad-map,.ad-acts,.op-btn,.vc-fab,.vc-box,.theme-btn,#ad-tabs{display:none!important}
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  .op-card{box-shadow:none;break-inside:avoid;border:1px solid #999;background:#fff}
+  .op{padding:0}
+}

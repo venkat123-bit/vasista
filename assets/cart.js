@@ -1,14 +1,13 @@
 // Cart page: shows what was added on the Products page (or an empty state that
-// points back to Products), then collects delivery details and sends the order.
+// points back to Products), then collects delivery details and places the order
+// (saved on our server with its own order ID, then shown on the order page).
 (function () {
   var C = window.VasistaCatalog, Cart = window.VasistaCart;
   var rupee = C.rupee, unitPriceFor = C.unitPriceFor;
-  var PHONE = "918341383888";
-  var baseText = "Hi, I'd like to order from Vasista Food and Traders";
 
   // ---- Delivery / Pickup ----
   // Put your shop address here if you want customers to see it when they choose Pickup.
-  // Leave it as "" to show "We will confirm the pickup location on WhatsApp".
+  // Leave it as "" to show "We will confirm the pickup location when your order is confirmed".
   var PICKUP_ADDRESS = "";
   var fulfilMode = "delivery"; // "delivery" or "pickup"
 
@@ -16,8 +15,8 @@
   var UPI_ID = "8712573832@ybl";
   var UPI_PAYEE_NAME = "Vaddi Venkat Nishant Reddy";
 
-  // ---- Order logging to Google Sheets (best-effort; never blocks the WhatsApp order) ----
-  var ORDER_LOG_URL = "https://script.google.com/macros/s/AKfycbziWEBVPUSk1RUIt2gwM_y3c0MWcHUYQ8CRifGpvQKz-ozawUD5NmpIJuL8B5qH5hAw/exec";
+  // Orders are now stored by the server (see worker/worker.js); the old Google Sheet log is switched off.
+  var ORDER_LOG_URL = "";
 
   var $ = function (id) { return document.getElementById(id); };
   var emptyBox = $("cart-empty"), filledBox = $("cart-filled");
@@ -53,13 +52,12 @@
   /* delivery: free from FREE_DELIVERY_MIN (after discounts), otherwise a flat charge */
   var FREE_DELIVERY_MIN = 299, DELIVERY_FEE = 40;
 
-  /* coupons (no minimum order). The same codes and rules must also be set in functions/index.js
+  /* coupons (no minimum order). The same codes and rules must also be set in worker/worker.js
      percent: value% off the items total (rounded to the nearest rupee)
      flat:    value rupees off the items total (never more than the items total) */
     var COUPONS = {
     "SAVE20":  { type: "percent", value: 20,  msg: "20% off your items" },
-    "FLAT100": { type: "flat",    value: 100, msg: "\u20b9100 off your order" },
-    "VT-TEST-7391": { type: "total", value: 10, msg: "Test price \u20b910" }
+    "FLAT100": { type: "flat",    value: 100, msg: "\u20b9100 off your order" }
   };
   var appliedCoupon = null;
 
@@ -299,10 +297,10 @@
   function updateOrderButton(s) {
     orderLabel.textContent = currentPayMethod() === "razorpay"
       ? "Pay " + rupee(s.grand) + " securely"
-      : "Order " + s.count + " item" + (s.count > 1 ? "s" : "") + " \u00b7 " + rupee(s.grand);
+      : "Place order \u00b7 " + rupee(s.grand);
     ctaNote.textContent = fulfilMode === "pickup"
-      ? "Enter your name and phone number above, then send your order."
-      : "Fill in your delivery details above, then send your order.";
+      ? "Enter your name and phone number above, then place your order."
+      : "Fill in your delivery details above, then place your order.";
   }
 
   function currentPayMethod() {
@@ -366,32 +364,6 @@
     return { valid: !!(vals.name && phoneOk && vals.address && vals.city && pinOk), vals: vals };
   }
 
-  function buildOrderText(s, paidRef) {
-    var text = baseText;
-    if (!s.lines.length) return encodeURIComponent(text);
-    text += ":%0A" + s.lines.map(function (l) { return "- " + encodeURIComponent(l); }).join("%0A") +
-            (s.discount > 0 ? "%0ACoupon " + encodeURIComponent(appliedCoupon + ": -" + rupee(s.discount)) : "") +
-            "%0ADelivery: " + encodeURIComponent(fulfilMode === "pickup" ? "Pickup (no delivery charge)" : (s.delivery ? rupee(s.delivery) : "Free")) +
-            "%0ATotal: " + encodeURIComponent(rupee(s.grand));
-    var vals = readVals(), payMethod = currentPayMethod(), upiRef = upiRefInput.value.trim();
-    if (fulfilMode === "pickup") {
-      text += "%0A%0APICKUP (customer will collect):%0A" + encodeURIComponent(vals.name + ", " + vals.phone);
-    } else {
-      text += "%0A%0ADeliver to:%0A" + encodeURIComponent(vals.name + ", " + vals.phone) +
-              "%0A" + encodeURIComponent(vals.address + ", " + vals.city + " - " + vals.pincode);
-      if (vals.landmark) text += "%0ALandmark: " + encodeURIComponent(vals.landmark);
-      if (custLat.value && custLng.value) {
-        text += "%0AMap pin: " + encodeURIComponent("https://maps.google.com/?q=" + custLat.value + "," + custLng.value);
-      }
-    }
-    text += "%0APayment: " + encodeURIComponent(
-      paidRef ? "PAID online via Razorpay (Payment ID: " + paidRef + ")" :
-      payMethod === "upi" ? "UPI" + (upiRef ? " (Ref: " + upiRef + ")" : " - screenshot/reference to follow") :
-      (fulfilMode === "pickup" ? "Pay at pickup" : "Cash on Delivery")
-    );
-    return text;
-  }
-
   function logOrderToSheet(s, paid) {
     if (!ORDER_LOG_URL || ORDER_LOG_URL.indexOf("PASTE_YOUR") === 0) return;
     var vals = readVals(), payMethod = currentPayMethod(), pickup = fulfilMode === "pickup";
@@ -417,70 +389,57 @@
     } catch (err) { /* ignore */ }
   }
 
-  /* ---------- Pay online (Razorpay via Firebase Cloud Functions) ---------- */
-  var paying = false;
-  function payOnline(s) {
-    if (paying) return;
-    if (!window.VasistaPay || typeof window.Razorpay === "undefined") {
-      alert("Online payment is still loading. Please wait a moment and try again.");
+  /* ---------- Place the order (Cash on Delivery / Pay at pickup / Razorpay) ---------- */
+  var placing = false;
+  function submitOrder() {
+    if (placing) return;
+    var method = currentPayMethod();
+    if (!window.VasistaPay || (method === "razorpay" && typeof window.Razorpay === "undefined")) {
+      alert("The page is still loading. Please wait a moment and try again.");
       return;
     }
-    var vals = readVals();
+    var vals = readVals(), pickup = fulfilMode === "pickup";
     var items = lines().map(function (r) { return { name: r.name, grams: r.grams, qty: r.qty }; });
-    var pickup = fulfilMode === "pickup";
     var customer = pickup
       ? { name: vals.name, phone: vals.phone, address: "", city: "", pincode: "", landmark: "", lat: "", lng: "", pickup: true }
       : { name: vals.name, phone: vals.phone, address: vals.address, city: vals.city,
           pincode: vals.pincode, landmark: vals.landmark, lat: custLat.value, lng: custLng.value, pickup: false };
-    paying = true;
-    orderBtn.style.opacity = ".6";
-    orderLabel.textContent = "Opening secure payment\u2026";
-    window.VasistaPay.pay({ items: items, customer: customer, coupon: appliedCoupon || "" }).then(function (res) {
-      logOrderToSheet(s, { paymentId: res.paymentId });
-      showPaidScreen(s, res.paymentId);
+    var payload = { items: items, customer: customer, coupon: appliedCoupon || "" };
+    placing = true;
+    orderBtn.disabled = true; orderBtn.style.opacity = ".6";
+    orderLabel.textContent = method === "razorpay" ? "Opening secure payment…" : "Placing your order…";
+    var job = method === "razorpay" ? window.VasistaPay.pay(payload) : window.VasistaPay.place(payload);
+    job.then(function (res) {
+      syncing = true; Cart.write([]); syncing = false;
+      window.location.href = "/order-details?id=" + encodeURIComponent(res.orderId) + "&new=1";
     }).catch(function (err) {
-      if (err && err.message !== "cancelled") {
-        alert((err && err.message) || "Payment could not be completed. If money was deducted, please contact us on WhatsApp.");
+      var msg = err && err.message;
+      if (msg === "login") {
+        alert("Please log in to place your order. Your cart is saved.");
+        window.location.href = "/login";
+        return;
       }
-    }).then(function () {
-      paying = false;
-      orderBtn.style.opacity = "";
+      if (msg && msg !== "cancelled") alert(msg);
+      placing = false; orderBtn.disabled = false; orderBtn.style.opacity = "";
       render();
     });
   }
 
-  function showPaidScreen(s, paymentId) {
-    var waLink = "https://wa.me/" + PHONE + "?text=" + buildOrderText(s, paymentId);
-    syncing = true; Cart.write([]); syncing = false;
-    emptyBox.hidden = true; filledBox.hidden = true;
-    var box = document.createElement("div");
-    box.style.cssText = "max-width:560px;margin:32px auto;padding:28px 22px;text-align:center;border-radius:16px;background:rgba(29,107,63,.08);border:1px solid rgba(29,107,63,.3)";
-    box.innerHTML =
-      '<h2 style="margin:0 0 8px">Payment successful \u2705</h2>' +
-      '<p style="margin:0 0 6px">Thank you! Your order is confirmed.</p>' +
-      '<p style="margin:0 0 18px;font-size:.9rem;opacity:.8">Payment ID: ' + esc(paymentId) + '</p>' +
-      '<a class="cta-btn" target="_blank" rel="noopener" href="' + waLink + '">Send order details on WhatsApp</a>';
-    emptyBox.parentNode.insertBefore(box, emptyBox);
-    window.scrollTo(0, 0);
-  }
-
   orderBtn.addEventListener("click", function (e) {
+    e.preventDefault();
     var s = summary(lines());
-    if (s.count === 0) { e.preventDefault(); render(); return; }
+    if (s.count === 0) { render(); return; }
     if (!validateDelivery().valid) {
-      e.preventDefault();
       deliveryErrorBanner.classList.add("show");
       deliverySection.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     deliveryErrorBanner.classList.remove("show");
-    if (currentPayMethod() === "razorpay") {
-      e.preventDefault();
-      if (s.grand < 1) { alert("This order total is \u20b90, so online payment isn't needed. Please choose Cash on Delivery / Pay at pickup."); return; }
-      payOnline(s); return;
+    if (currentPayMethod() === "razorpay" && s.grand < 1) {
+      alert("This order total is ₹0, so online payment isn't needed. Please choose Cash on Delivery / Pay at pickup.");
+      return;
     }
-    logOrderToSheet(s);
-    e.currentTarget.href = "https://wa.me/" + PHONE + "?text=" + buildOrderText(s);
+    submitOrder();
   });
 
   [custFields.name, custFields.phone, custFields.address, custFields.city, custFields.pincode].forEach(function (el) {
@@ -719,7 +678,7 @@
       if (!document.querySelector(".d-field.invalid")) deliveryErrorBanner.classList.remove("show");
       note.style.display = pickup ? "block" : "none";
       note.textContent = pickup
-        ? (PICKUP_ADDRESS ? "Pickup from: " + PICKUP_ADDRESS : "We will confirm the pickup location with you on WhatsApp.")
+        ? (PICKUP_ADDRESS ? "Pickup from: " + PICKUP_ADDRESS : "We will confirm the pickup location when your order is confirmed.")
         : "";
       relabelCod(pickup);
       paint();

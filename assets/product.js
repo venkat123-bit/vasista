@@ -3,7 +3,7 @@
 (function () {
   var C = window.VasistaCatalog, INFO = window.VasistaProductInfo || {};
   var root = document.getElementById("pd-root");
-  var WA = "918341383888";
+  var PHONE = "8341383888";
   var name = new URLSearchParams(location.search).get("name") || "";
   var variants = C.products.filter(function (p) { return p.name === name; });
 
@@ -90,7 +90,7 @@
         '</div>' +
         '<p class="pd-incart" id="pd-incart"></p>' +
         '<div class="pd-actions">' +
-          '<a class="pd-btn pd-ghost" id="pd-ask" target="_blank" rel="noopener" href="#">Ask about this on WhatsApp</a>' +
+          '<a class="pd-btn pd-ghost" id="pd-ask" href="#">Call us about this</a>' +
           '<button type="button" class="pd-btn pd-ghost" id="pd-share">Share</button>' +
         '</div>' +
         bb + about + ingredients + nutrition +
@@ -113,7 +113,7 @@
     $("pd-qty").textContent = qty;
     var n = inCartQty(v);
     $("pd-incart").innerHTML = n ? 'In your cart: <b>' + n + ' &times; ' + esc(v.grams) + '</b> · <a href="/cart">View cart</a>' : "";
-    $("pd-ask").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi, I have a question about " + name + " (" + v.grams + ").");
+    $("pd-ask").href = "tel:+91" + PHONE;
   }
   function toast(msg) {
     var t = $("pd-toast"); t.textContent = msg; t.classList.add("show");

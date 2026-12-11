@@ -1,11 +1,11 @@
 // Floating FAQ chatbot. Answers common questions from the live product catalogue and
-// the shop's policies; anything else is handed over to WhatsApp. No server needed.
+// the shop's policies; anything else is handed over to a phone call. No server needed.
 (function () {
   var page = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
   if (page === "login" || page === "signup") return;
 
   var BASE = document.currentScript ? document.currentScript.src.replace(/[^\/]*$/, "") : "assets/";
-  var WA = "918341383888", PHONE = "8341383888", EMAIL = "vasistanaturals@gmail.com";
+  var PHONE = "8341383888", EMAIL = "vasistanaturals@gmail.com";
 
   var css =
     ".vc-fab{position:fixed;right:16px;bottom:18px;z-index:95;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;" +
@@ -57,17 +57,17 @@
     { k: ["deliver", "shipping", "dispatch", "courier", "how long", "when will", "charges", "pincode"], r: function () {
         return "Orders are packed and dispatched within 1–3 working days, and delivery usually takes 1–5 working days depending on your location. Any delivery charge is confirmed before you pay. Full details: /shipping-policy"; } },
     { k: ["refund", "cancel", "return", "damaged", "wrong item", "missing", "replace"], r: function () {
-        return "You can cancel for a full refund any time before dispatch. Food can't be returned, but if an item is wrong, missing, damaged or has a quality problem, tell us within 24 hours with photos on WhatsApp " + PHONE + " and we'll replace or refund it. Details: /refund-policy"; } },
+        return "You can cancel for a full refund any time before dispatch. Food can't be returned, but if an item is wrong, missing, damaged or has a quality problem, tell us within 24 hours with photos (call " + PHONE + " or email us) and we'll replace or refund it. Details: /refund-policy"; } },
     { k: ["order", "buy", "purchase", "how to", "checkout", "place"], r: function () {
-        return "1) Open Products and tap Add on the size you want.\n2) Go to Cart, enter your delivery details.\n3) Send the order to us on WhatsApp and we'll confirm it."; } },
+        return "1) Open Products and tap Add on the size you want.\n2) Go to Cart, enter your delivery details.\n3) Choose Cash on Delivery or pay online, then tap Place order. You get an order ID and can track every step in My Orders (/my-orders)."; } },
     { k: ["pay", "upi", "cod", "cash", "card", "gpay", "phonepe"], r: function () {
-        return "We confirm payment details with you on WhatsApp/phone when your order is confirmed. Message us on " + PHONE + " and we'll guide you."; } },
-    { k: ["contact", "phone", "call", "whatsapp", "email", "address", "location", "where are you", "number"], r: function () {
-        return "📞 " + PHONE + " (call / WhatsApp)\n✉️ " + EMAIL + "\n📍 AS Rao Nagar, Sainikpuri, Secunderabad, Telangana – 500094"; } },
+        return "You can pay online (UPI / cards / net banking) or choose Cash on Delivery / Pay at pickup at checkout. Need help? Call us on " + PHONE + "."; } },
+    { k: ["contact", "phone", "call", "email", "address", "location", "where are you", "number"], r: function () {
+        return "📞 " + PHONE + " (call)\n✉️ " + EMAIL + "\n📍 AS Rao Nagar, Sainikpuri, Secunderabad, Telangana – 500094"; } },
     { k: ["allerg", "nut", "soy", "sesame", "gluten"], r: function () {
         return "Our products may contain or be made in facilities that handle nuts, millets, soy, sesame and other allergens. Please read the label on your pack, or message us before ordering if you have an allergy."; } },
     { k: ["preservative", "fresh", "shelf", "expiry", "best before", "healthy", "oil", "fried", "baked"], r: function () {
-        return "We make small batches with no preservatives, so packs reach you fresh. The best-before date is printed on every pack. For specifics about a product, message us on WhatsApp " + PHONE + "."; } },
+        return "We make small batches with no preservatives, so packs reach you fresh. The best-before date is printed on every pack. For specifics about a product, call us on " + PHONE + "."; } },
     { k: ["review", "rating", "feedback"], r: function () {
         return "You can read and write reviews in the “What our customers say” section on the Home page (log in to post one)."; } },
     { k: ["thank", "thanks", "ok thanks"], r: function () { return "You're welcome! 😊 Anything else I can help with?"; } }
@@ -121,10 +121,10 @@
     msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
   }
   function waHandoff(q) {
-    var d = add("I'm not sure about that one. Our team can help directly — tap below to chat on WhatsApp.", "bot");
+    var d = add("I'm not sure about that one. Our team can help directly \u2014 tap below to call us.", "bot");
     var a = document.createElement("a");
-    a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi, I have a question: " + q);
-    a.target = "_blank"; a.rel = "noopener"; a.textContent = "\nChat on WhatsApp →";
+    a.href = "tel:+91" + PHONE;
+    a.textContent = "\nCall " + PHONE + " \u2192";
     d.appendChild(a);
   }
   function ask(q) {
