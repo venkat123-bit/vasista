@@ -1,6 +1,25 @@
 // Firebase console > Firestore Database > Rules.
-// ADD the "reviews" block below INSIDE your existing "match /databases/{database}/documents { ... }"
-// block. Do not replace your whole rules file, or other collections (e.g. user profiles) may stop working.
+// ADD the blocks below INSIDE your existing "match /databases/{database}/documents { ... }" block.
+// Keep your existing "users" rule and the "reviews" block that are already there.
+// (Change the admin email below if the owner's login email is different.)
+
+function isAdmin() {
+  return request.auth != null
+    && request.auth.token.email_verified == true
+    && request.auth.token.email == 'vasistanaturals@gmail.com';
+}
+
+// Orders: customers can only READ their own; nobody can write from the browser.
+// All writes come from the Cloudflare Worker (service account), which bypasses these rules.
+match /orders/{orderId} {
+  allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+  allow write: if false;
+}
+
+// Order-number counters: server only.
+match /counters/{day} {
+  allow read, write: if false;
+}
 
 match /reviews/{reviewId} {
   allow read: if true;
@@ -15,7 +34,3 @@ match /reviews/{reviewId} {
     && (request.method == 'create' || resource.data.uid == request.auth.uid);
   allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
 }
-
-// "orders" collection (Razorpay): written only by Cloud Functions (Admin SDK bypasses rules).
-// No rule is needed, because anything without a rule is denied to browsers. If you want it explicit, add:
-// match /orders/{id} { allow read, write: if false; }

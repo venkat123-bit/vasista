@@ -1,3 +1,14 @@
 {
-  "functions": [{ "source": "functions", "codebase": "default" }]
+  "hosting": {
+    "public": ".",
+    "cleanUrls": true,
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "worker/**",
+      "functions/**",
+      "SETUP.md"
+    ]
+  }
 }

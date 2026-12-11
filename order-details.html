@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" class="auth-checking">
+<head>
+<script type="module" src="assets/auth-guard.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Order details — Vasista Food and Traders</title>
+<link rel="icon" type="image/jpeg" href="logo.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/nav.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/header.css">
+<link rel="stylesheet" href="assets/orders.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <a class="nav-brand" href="/">
+    <img src="logo.jpeg" alt="Vasista Food and Traders">
+    <span class="nav-brand-text">Vasista<small>FOOD &amp; TRADERS</small></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/order">Shop</a></li>
+    <li><a href="/my-orders">My Orders</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+</nav>
+<div class="mobile-panel" id="mobile-panel">
+  <a href="/">Home</a>
+  <a href="/order">Products</a>
+  <a href="/my-orders">My Orders</a>
+  <a href="/contact">Contact</a>
+</div>
+
+<main class="op" id="root"><div class="op-empty">Loading your order…</div></main>
+
+<script src="assets/common.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/cart-store.js"></script>
+<script src="assets/bottom-nav.js"></script>
+<script type="module" src="assets/auth-ui.js"></script>
+<script type="module" src="assets/order-details.js"></script>
+</body>
+</html>
