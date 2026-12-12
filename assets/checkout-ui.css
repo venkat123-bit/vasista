@@ -50,3 +50,27 @@
 /* keep the chat bubble clear of the sticky bar on the cart page */
 @media (max-width:860px){.vc-fab{bottom:178px!important}.vc-box{bottom:240px!important}}
 @media (min-width:861px){.vc-fab{bottom:110px!important}}
+
+/* ---------- Payment method cards ---------- */
+.payment-block .pm-list{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.payment-block .pm-list > label:not(.pm-card){display:none!important}
+.pm-card{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:100%;box-sizing:border-box;padding:16px;border:1.5px solid var(--cream-line);border-radius:20px;background:var(--paper);cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;text-align:left}
+.pm-card input{position:absolute;opacity:0;pointer-events:none}
+.pm-ico{flex:none;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#14583d,#0e3d2b);color:#f7f1e3;display:flex;align-items:center;justify-content:center}
+.pm-ico svg{width:26px;height:26px}
+.pm-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.pm-txt b{font-size:1.08rem;color:var(--ink)}
+.pm-txt small{color:#8a7f68;font-size:.88rem;margin-top:2px}
+.pm-secure{color:#1d6b3f;font-weight:600}
+.pm-radio{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #9a9078;position:relative}
+.pm-card input:checked ~ .pm-radio{border-color:#1d6b3f}
+.pm-card input:checked ~ .pm-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#1d6b3f}
+.pm-card:has(input:checked){border-color:#1d6b3f;background:rgba(29,107,63,.06);box-shadow:0 0 0 3px rgba(29,107,63,.12),var(--shadow-sm)}
+.pm-card input:focus-visible ~ .pm-radio{outline:2px solid #c9a34b;outline-offset:3px}
+.pm-chips{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px dashed var(--cream-line)}
+.pm-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--cream-line);font-size:.82rem;font-weight:600;color:var(--ink)}
+.pm-chip img{height:24px;width:auto;max-width:76px;object-fit:contain;display:block}
+.pm-chip:has(img){padding:6px 12px;min-height:36px;box-sizing:border-box}
+.pm-chip img + b{display:none}
+.pm-chip img[src*="gpay"]{height:30px}
+.pm-chip img[src*="paytm"],.pm-chip img[src*="upi"]{height:18px}
