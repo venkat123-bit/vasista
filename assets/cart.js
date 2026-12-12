@@ -23,6 +23,9 @@
   var listEl = $("cart-list"), summaryEl = $("cart-summary"), countPill = $("cart-count-pill");
   var shipEl = $("cart-ship"), moreEl = $("cart-more"), moreList = $("cart-more-list");
   var stickyEl = $("cart-sticky"), stickyTotal = $("cart-sticky-total"), stickyBtn = $("cart-sticky-btn");
+  var stickyBill = $("cart-sticky-bill"), stickyLabel = $("cart-sticky-label"), billOpen = false;
+  var RECEIPT_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+  var TAG_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12.6 12.6 20a2 2 0 0 1-2.8 0L3 13.2V4h9.2L20 11.8a1 1 0 0 1 0 .8z"/><circle cx="8" cy="8.5" r="1.3"/></svg>';
   var couponToggle = $("coupon-toggle"), couponPanel = $("coupon-panel"), couponInput = $("coupon-input");
   var couponApplyBtn = $("coupon-apply"), couponMsg = $("coupon-msg");
   var couponTitle = $("coupon-title"), couponSub = $("coupon-sub");
@@ -132,6 +135,20 @@
     }).join("");
   }
 
+  // "Savings corner": automatic savings shown under the coupon row
+  function renderSavings(s) {
+    var el = $("sv-auto"); if (!el) return;
+    function row(text) {
+      return '<div class="sv-row"><span class="sv-ico">' + TAG_SVG + '</span><span class="sv-txt">' + text + '</span><span class="sv-ok">\u2713 Applied</span></div>';
+    }
+    var h = "";
+    if (s.save > 0) h += row(rupee(s.save) + ' saved with quantity discount');
+    if (fulfilMode === "pickup") h += row('Pickup is free \u2014 no delivery charge');
+    else if (s.after >= FREE_DELIVERY_MIN) h += row('Free delivery \u2014 you save ' + rupee(DELIVERY_FEE));
+    else h += '<div class="sv-row"><span class="sv-ico">' + TAG_SVG + '</span><span class="sv-txt">Add <b>' + rupee(FREE_DELIVERY_MIN - s.after) + '</b> more for FREE delivery</span><a class="sv-add" href="/order">Add items</a></div>';
+    el.innerHTML = h;
+  }
+
   function renderCoupon() {
     if (!couponToggle) return;
     if (appliedCoupon) {
@@ -194,22 +211,35 @@
           : '<s class="cs-strike">' + rupee(DELIVERY_FEE) + '</s><b class="cs-free">FREE</b>') + '</span></div>';
     var saved = s.save + s.discount;
 
-    summaryEl.innerHTML =
-      '<h3 class="cs-title">Order Summary</h3>' +
+    var billRows =
+      '' +
       '<div class="cs-row"><span>Subtotal (' + s.count + (s.count === 1 ? ' item' : ' items') + ')</span><span>' + rupee(s.mrp) + '</span></div>' +
       (s.save > 0 ? '<div class="cs-row cs-save"><span>Discount</span><span>\u2212 ' + rupee(s.save) + '</span></div>' : '') +
       (s.discount > 0 ? '<div class="cs-row cs-save"><span>Coupon (' + esc(appliedCoupon) + ')</span><span>\u2212 ' + rupee(s.discount) + '</span></div>' : '') +
       deliveryRow +
       '<div class="cs-row cs-total"><span>Total Amount</span><span>' + rupee(s.grand) + '</span></div>' +
       (saved > 0 ? '<p class="cs-saving">You are saving <b>' + rupee(saved) + '</b> on this order!</p>' : '');
+    summaryEl.innerHTML =
+      '<button type="button" class="tp-head" id="tp-toggle" aria-expanded="' + billOpen + '">' +
+        '<span class="tp-ico">' + RECEIPT_SVG + '</span>' +
+        '<span class="tp-main"><b>To Pay ' + (saved > 0 ? '<s>' + rupee(s.grand + saved) + '</s> ' : '') + rupee(s.grand) + '</b>' +
+        '<small' + (saved > 0 ? ' class="tp-save"' : '') + '>' + (saved > 0 ? rupee(saved) + ' saved on the total!' : 'Inclusive of all charges') + '</small></span>' +
+        '<svg class="tp-chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="tp-body"' + (billOpen ? '' : ' hidden') + '>' + billRows + '</div>';
 
     renderMore(rows);
+    renderSavings(s);
     renderCoupon();
     if (stickyTotal) stickyTotal.textContent = rupee(s.grand);
 
     updateOrderButton(s);
     if (currentPayMethod() === "upi") updateUpiQr(currentTotal);
   }
+
+  summaryEl.addEventListener("click", function (e) {
+    if (e.target.closest("#tp-toggle")) { billOpen = !billOpen; render(); }
+  });
 
   listEl.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-act]");
@@ -284,20 +314,18 @@
   var payRadios = document.querySelectorAll('input[name="pay-method"]');
   upiIdText.textContent = UPI_ID;
 
-  // Sticky "Proceed to Checkout" bar: jumps to the delivery form, hides while the form is on screen
-  if (stickyBtn) stickyBtn.addEventListener("click", function () {
-    deliverySection.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Sticky bottom bar: total + "View Detailed Bill" on the left, "Proceed to Pay" on the right
+  if (stickyBtn) stickyBtn.addEventListener("click", function () { orderBtn.click(); });
+  if (stickyBill) stickyBill.addEventListener("click", function () {
+    billOpen = true; render();
+    summaryEl.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-  if (stickyEl && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      stickyEl.classList.toggle("is-hidden", entries[0].isIntersecting);
-    }, { threshold: 0.1 }).observe(deliverySection);
-  }
 
   function updateOrderButton(s) {
     orderLabel.textContent = currentPayMethod() === "razorpay"
       ? "Pay " + rupee(s.grand) + " securely"
       : "Place order \u00b7 " + rupee(s.grand);
+    if (stickyLabel && !placing) stickyLabel.textContent = currentPayMethod() === "razorpay" ? "Proceed to Pay" : "Place Order";
     ctaNote.textContent = fulfilMode === "pickup"
       ? "Enter your name and phone number above, then place your order."
       : "Fill in your delivery details above, then place your order.";
@@ -408,6 +436,7 @@
     placing = true;
     orderBtn.disabled = true; orderBtn.style.opacity = ".6";
     orderLabel.textContent = method === "razorpay" ? "Opening secure payment…" : "Placing your order…";
+    if (stickyBtn) { stickyBtn.disabled = true; stickyLabel.textContent = orderLabel.textContent; }
     var job = method === "razorpay" ? window.VasistaPay.pay(payload) : window.VasistaPay.place(payload);
     job.then(function (res) {
       syncing = true; Cart.write([]); syncing = false;
@@ -421,6 +450,7 @@
       }
       if (msg && msg !== "cancelled") alert(msg);
       placing = false; orderBtn.disabled = false; orderBtn.style.opacity = "";
+      if (stickyBtn) stickyBtn.disabled = false;
       render();
     });
   }
@@ -630,10 +660,15 @@
     if (!anchorField || !anchorField.parentNode) return;
     var wrap = document.createElement("div");
     wrap.id = "fulfil-toggle";
-    wrap.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px";
+    wrap.className = "dt-card";
     wrap.innerHTML =
-      '<button type="button" data-mode="delivery">Delivery</button>' +
-      '<button type="button" data-mode="pickup">Pickup (I\u2019ll collect)</button>';
+      '<p class="dt-title">DELIVERY TYPE</p>' +
+      '<button type="button" class="dt-opt" data-mode="delivery" role="radio"><span class="dt-radio"></span>' +
+        '<span class="dt-txt"><b>Home Delivery</b><small>Delivered to your address</small></span>' +
+        '<span class="dt-side">' + rupee(DELIVERY_FEE) + '<small>Free above ' + rupee(FREE_DELIVERY_MIN) + '</small></span></button>' +
+      '<button type="button" class="dt-opt" data-mode="pickup" role="radio"><span class="dt-radio"></span>' +
+        '<span class="dt-txt"><b>Pickup</b><small>I\u2019ll collect it myself</small></span>' +
+        '<span class="dt-side dt-free">Free</span></button>';
     var note = document.createElement("p");
     note.id = "fulfil-note";
     note.style.cssText = "display:none;margin:0 0 16px;font-size:.9rem;opacity:.85";
@@ -661,8 +696,8 @@
     function paint() {
       Array.prototype.forEach.call(wrap.querySelectorAll("button"), function (b) {
         var on = b.getAttribute("data-mode") === fulfilMode;
-        b.style.cssText = "cursor:pointer;padding:10px 18px;border-radius:999px;font:inherit;font-weight:600;border:1px solid #2e8b63;" +
-          (on ? "background:#1d6b3f;color:#fff" : "background:transparent;color:#2e8b63");
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
       });
     }
 

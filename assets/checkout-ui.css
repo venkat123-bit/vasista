@@ -1,0 +1,52 @@
+/* Cart / checkout layout: Savings corner, Delivery type, To Pay card, sticky Proceed to Pay bar */
+.cart-page .sv-card,.cart-page .dt-card,.cart-page .cart-summary{background:var(--paper);border:1px solid var(--cream-line);border-radius:22px;padding:16px 16px 6px;margin:0 0 16px;box-shadow:var(--shadow-sm)}
+.sv-title,.dt-title{margin:0 0 8px;font:700 .8rem 'Work Sans',sans-serif;letter-spacing:.16em;color:#8a7f68}
+/* coupon row sits inside the savings card, no box of its own */
+.sv-card .coupon-row{width:100%;border:0;background:transparent;border-radius:0;padding:12px 0;margin:0;border-bottom:1px solid var(--cream-line)}
+.sv-card .coupon-row.on{background:transparent}
+.sv-card .coupon-panel{margin:0;padding:10px 0 4px;border-bottom:1px solid var(--cream-line)}
+.sv-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--cream-line);font-size:1rem}
+.sv-row:last-child{border-bottom:0}
+.sv-ico{flex:none;width:38px;height:38px;border-radius:10px;background:var(--green-deep);color:#f7f1e3;display:flex;align-items:center;justify-content:center}
+.sv-ico svg{width:20px;height:20px}
+.sv-txt{flex:1;min-width:0;font-weight:600}
+.sv-ok{flex:none;color:#1d6b3f;font-weight:700;font-size:.95rem}
+.sv-add{flex:none;color:#1d6b3f;font-weight:700;text-decoration:none;border:1px solid #1d6b3f;border-radius:999px;padding:6px 12px;font-size:.88rem}
+/* delivery type */
+.dt-card{padding-bottom:8px}
+.dt-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--cream-line);padding:14px 0;cursor:pointer;font:inherit;color:inherit}
+.dt-opt:last-child{border-bottom:0}
+.dt-radio{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #9a9078;position:relative}
+.dt-opt.on .dt-radio{border-color:#1d6b3f}
+.dt-opt.on .dt-radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#1d6b3f}
+.dt-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.dt-txt b{font-size:1.08rem}.dt-txt small{color:#8a7f68;font-size:.9rem;margin-top:2px}
+.dt-side{flex:none;text-align:right;font-weight:700;display:flex;flex-direction:column}
+.dt-side small{font-weight:500;color:#8a7f68;font-size:.78rem}
+.dt-free{color:#1d6b3f}
+/* To Pay card */
+.cart-page .cart-summary{padding:6px 16px}
+.tp-head{display:flex;align-items:center;gap:14px;width:100%;background:transparent;border:0;padding:12px 0;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.tp-ico{flex:none;width:44px;height:44px;border-radius:12px;background:#1d6b3f;color:#fff;display:flex;align-items:center;justify-content:center}
+.tp-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.tp-main b{font-size:1.25rem}
+.tp-main b s{color:#8a7f68;font-weight:500;margin-right:4px}
+.tp-main small{color:#8a7f68;font-size:.92rem}
+.tp-main small.tp-save{color:#1d6b3f;font-weight:600;font-size:1rem}
+.tp-chev{flex:none;transition:transform .2s ease}
+.tp-head[aria-expanded="true"] .tp-chev{transform:rotate(180deg)}
+.tp-body{padding:4px 0 12px;border-top:1px solid var(--cream-line)}
+/* the old inline button is replaced by the sticky bar */
+.cta-wrap{display:none}
+/* sticky bar */
+.cart-sticky{align-items:center;gap:14px}
+.cst-total{display:flex;flex-direction:column;align-items:flex-start;border-right:0;padding-right:0}
+.cst-total strong{font-size:1.55rem}
+.cst-bill{background:none;border:0;padding:0;color:#1d6b3f;font:700 .95rem 'Work Sans',sans-serif;cursor:pointer;text-align:left}
+.cst-btn{background:#1d6b3f;font-size:1.15rem;padding:18px;border-radius:18px}
+.cst-btn:hover{background:#17592f}
+.cst-btn:disabled{opacity:.6;cursor:default}
+@media (max-width:860px){.cart-page{padding-bottom:210px}}
+/* keep the chat bubble clear of the sticky bar on the cart page */
+@media (max-width:860px){.vc-fab{bottom:178px!important}.vc-box{bottom:240px!important}}
+@media (min-width:861px){.vc-fab{bottom:110px!important}}
