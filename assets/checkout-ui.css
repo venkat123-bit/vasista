@@ -74,3 +74,4 @@
 .pm-chip img + b{display:none}
 .pm-chip img[src*="gpay"]{height:30px}
 .pm-chip img[src*="paytm"],.pm-chip img[src*="upi"]{height:18px}
+.pm-chip img[src*="navi"]{height:26px}
