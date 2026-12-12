@@ -164,18 +164,31 @@
 
       <div class="payment-block">
         <h3>Payment Method</h3>
-        <div class="pay-options">
-          <label class="pay-option">
+        <div class="pay-options pm-list">
+          <label class="pay-option pm-card">
             <input type="radio" name="pay-method" value="cod" checked>
-            Cash on Delivery
+            <span class="pm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/></svg></span>
+            <span class="pm-txt"><b>Cash on Delivery</b><small>Pay in cash, no advance needed</small></span>
+            <span class="pm-radio" aria-hidden="true"></span>
           </label>
           <label class="pay-option">
             <input type="radio" name="pay-method" value="upi">
             Pay via UPI
           </label>
-          <label class="pay-option">
+          <label class="pay-option pm-card">
             <input type="radio" name="pay-method" value="razorpay">
-            Pay online (UPI / Cards / Net Banking)
+            <span class="pm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg></span>
+            <span class="pm-txt"><b>Pay online</b><small>UPI, cards and net banking &middot; <span class="pm-secure">Secure payment</span></small></span>
+            <span class="pm-radio" aria-hidden="true"></span>
+            <span class="pm-chips" aria-label="Accepted: PhonePe, Google Pay, Paytm, UPI, Navi, Cards, Net Banking">
+              <span class="pm-chip"><img src="assets/pay/phonepe.png" alt="" onerror="this.remove()"><b>PhonePe</b></span>
+              <span class="pm-chip"><img src="assets/pay/gpay.png" alt="" onerror="this.remove()"><b>Google Pay</b></span>
+              <span class="pm-chip"><img src="assets/pay/paytm.png" alt="" onerror="this.remove()"><b>Paytm</b></span>
+              <span class="pm-chip"><img src="assets/pay/upi.png" alt="" onerror="this.remove()"><b>UPI</b></span>
+              <span class="pm-chip"><img src="assets/pay/navi.png" alt="" onerror="this.remove()"><b>Navi</b></span>
+              <span class="pm-chip"><b>Cards</b></span>
+              <span class="pm-chip"><b>Net Banking</b></span>
+            </span>
           </label>
         </div>
 
