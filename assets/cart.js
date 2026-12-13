@@ -629,11 +629,11 @@
     fetchJSON(nomUrl, 7000).then(function (data) {
       var a = data.address || {};
       var city = a.city || a.town || a.municipality || a.village || a.county || a.state_district || "";
-      var areaNames = uniq([a.neighbourhood, a.suburb, a.quarter, a.residential, a.city_district, a.village, a.hamlet]);
+      var areaNames = uniq([a.neighbourhood, a.quarter, a.residential, a.suburb, a.city_district, a.village, a.hamlet]);
       var line1 = uniq([a.house_number, (data.name && data.name !== a.road) ? data.name : "", a.road]);
-      var full = uniq(line1.concat(areaNames.slice(0, 2))).join(", ");
+      var full = uniq(line1.concat(areaNames)).join(", ");
       var title = (data.name && data.name !== a.road ? data.name : "") || a.road || areaNames[0] || "Selected location";
-      var sub = uniq([a.road !== title ? a.road : "", areaNames[0], city, a.state]).join(", ");
+      var sub = uniq([a.road !== title ? a.road : ""].concat(areaNames, [city, a.state_district, a.state])).join(", ");
       finish(title, sub, { postcode: a.postcode || "", state: a.state || "", city: city, district: a.state_district || a.county || "", areas: areaNames }, full || data.display_name || title);
     }).catch(function () {
       return fetchJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + center.lat +
