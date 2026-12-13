@@ -260,6 +260,7 @@
     </button>
   </div>
 
+  <div class="map-suggest" id="map-suggest" hidden></div>
   <div id="map-canvas"></div>
   <div class="map-center-pin" aria-hidden="true">
     <svg width="40" height="52" viewBox="0 0 40 52"><path d="M20 0C9 0 0 9 0 20c0 14 20 32 20 32s20-18 20-32C40 9 31 0 20 0z" fill="#ff5a1f"/><circle cx="20" cy="19" r="8" fill="#fff"/></svg>
@@ -279,7 +280,8 @@
         <p class="map-address-sub" id="map-address-sub"></p>
       </div>
     </div>
-    <p class="map-approx-note" id="map-approx-note">Auto-detected — please double-check the city &amp; pincode after confirming.</p>
+    <div class="map-pin-row" id="map-pin-row" hidden></div>
+    <p class="map-approx-note" id="map-approx-note">Please double-check the pincode below after confirming.</p>
     <button type="button" class="cta-btn map-confirm-btn" id="map-confirm-btn" disabled>Confirm &amp; proceed</button>
   </div>
 </div>
