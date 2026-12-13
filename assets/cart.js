@@ -480,149 +480,288 @@
     });
   });
 
-  /* ---------- Map location picker (OpenStreetMap + Leaflet + Nominatim; no API key) ---------- */
+  /* ---------- Map location picker (OpenStreetMap + Leaflet) ----------
+     Pin stays in the middle, you move the map. The pincode from the map is checked
+     against India Post records (api.postalpincode.in) and fixed or flagged if it looks wrong. */
   var mapPickBtn = $("map-pick-btn"), mapModal = $("map-modal"), mapBackBtn = $("map-back-btn");
   var mapSearchInput = $("map-search-input"), mapSearchBtn = $("map-search-btn");
   var mapCurrentLocBtn = $("map-current-loc-btn"), mapConfirmBtn = $("map-confirm-btn");
   var mapAddressTitle = $("map-address-title"), mapAddressSub = $("map-address-sub");
-  var mapApproxNote = $("map-approx-note");
+  var mapApproxNote = $("map-approx-note"), mapSuggest = $("map-suggest"), mapPinRow = $("map-pin-row");
 
   var DEFAULT_MAP_CENTER = [17.4646, 78.5344]; // approx. Sainikpuri, Secunderabad
-  var leafletMap = null, geocodeTimer = null, selectedLocation = null;
+  var leafletMap = null, geocodeTimer = null, selectedLocation = null, accCircle = null, geoWatch = null, geoSeq = 0;
+  var GEOCODE_CONTACT = "vasistanaturals@gmail.com";
 
-  function markLocationApprox(isApprox) { mapApproxNote.classList.toggle("show", !!isApprox); }
+  function fetchJSON(url, ms) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, ms || 7000);
+    return fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("bad status " + r.status); return r.json(); })
+      .finally(function () { clearTimeout(timer); });
+  }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function looseMatch(a, b) { a = norm(a); b = norm(b); return !!a && !!b && (a === b || a.indexOf(b) > -1 || b.indexOf(a) > -1); }
 
+  /* ----- India Post lookups (cached; return null if the service is unreachable) ----- */
+  var pinCache = {}, poCache = {};
+  function lookupPincode(pin) {
+    if (pinCache[pin]) return Promise.resolve(pinCache[pin]);
+    return fetchJSON("https://api.postalpincode.in/pincode/" + pin, 6000).then(function (d) {
+      var r = d && d[0], res;
+      if (r && r.Status === "Success" && r.PostOffice && r.PostOffice.length) {
+        res = { ok: true, places: r.PostOffice.map(function (p) { return { name: p.Name, district: p.District, state: p.State }; }) };
+      } else res = { ok: false };
+      pinCache[pin] = res; return res;
+    }).catch(function () { return null; });
+  }
+  function lookupPostOffice(name) {
+    if (poCache[name]) return Promise.resolve(poCache[name]);
+    return fetchJSON("https://api.postalpincode.in/postoffice/" + encodeURIComponent(name), 6000).then(function (d) {
+      var r = d && d[0];
+      var list = (r && r.Status === "Success" && r.PostOffice) ? r.PostOffice.map(function (p) {
+        return { pin: p.Pincode, name: p.Name, district: p.District, state: p.State };
+      }) : [];
+      poCache[name] = list; return list;
+    }).catch(function () { return []; });
+  }
+
+  // info: { postcode, state, city, district, areas[] }  ->  { pin, verified, choices[] }
+  function resolvePincode(info) {
+    var cand = /^\d{6}$/.test(info.postcode || "") ? info.postcode : "";
+    var first = cand ? lookupPincode(cand) : Promise.resolve(null);
+    return first.then(function (r) {
+      if (r && r.ok && r.places.some(function (pl) { return looseMatch(pl.state, info.state); })) {
+        return { pin: cand, verified: true, choices: [] };
+      }
+      var names = (info.areas || []).filter(Boolean).slice(0, 3);
+      return Promise.all(names.map(lookupPostOffice)).then(function (lists) {
+        var all = [];
+        lists.forEach(function (l) { l.forEach(function (po) { if (looseMatch(po.state, info.state)) all.push(po); }); });
+        var near = all.filter(function (po) {
+          return looseMatch(po.district, info.city) || looseMatch(po.district, info.district);
+        });
+        var use = near.length ? near : all, seen = {}, choices = [];
+        use.forEach(function (po) { if (!seen[po.pin]) { seen[po.pin] = 1; choices.push(po.pin); } });
+        if (choices.length === 1) return { pin: choices[0], verified: true, choices: [] };
+        if (choices.length > 1 && choices.length <= 4) {
+          return { pin: choices.indexOf(cand) > -1 ? cand : "", verified: false, choices: choices };
+        }
+        return { pin: cand, verified: false, choices: [] };
+      });
+    });
+  }
+
+  /* ----- map ----- */
   function ensureMap() {
     if (leafletMap || typeof L === "undefined") return;
-    leafletMap = L.map("map-canvas", { zoomControl: false }).setView(DEFAULT_MAP_CENTER, 15);
+    leafletMap = L.map("map-canvas", { zoomControl: false, maxZoom: 19 }).setView(DEFAULT_MAP_CENTER, 15);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
     }).addTo(leafletMap);
     L.control.zoom({ position: "bottomright" }).addTo(leafletMap);
+    leafletMap.on("movestart", hideSuggest);
     leafletMap.on("moveend", scheduleReverseGeocode);
+  }
+
+  function renderPinRow() {
+    var loc = selectedLocation;
+    mapPinRow.innerHTML = "";
+    if (!loc) { mapPinRow.hidden = true; mapApproxNote.classList.remove("show"); return; }
+    mapPinRow.hidden = false;
+    var label = document.createElement("span");
+    label.className = "mp-label";
+    if (loc.pincode && loc.verified) {
+      label.innerHTML = 'Pincode <b></b> <i class="mp-ok">✓ verified</i>';
+      label.querySelector("b").textContent = loc.pincode;
+      mapPinRow.appendChild(label);
+      mapApproxNote.classList.remove("show");
+    } else if (loc.choices && loc.choices.length) {
+      label.textContent = "Pick your pincode:";
+      mapPinRow.appendChild(label);
+      loc.choices.forEach(function (pin) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "mp-chip" + (pin === loc.pincode ? " on" : ""); b.textContent = pin;
+        b.addEventListener("click", function () { loc.pincode = pin; loc.verified = true; renderPinRow(); });
+        mapPinRow.appendChild(b);
+      });
+      mapApproxNote.classList.add("show");
+    } else {
+      label.innerHTML = 'Pincode <b></b>';
+      label.querySelector("b").textContent = loc.pincode || "not found";
+      mapPinRow.appendChild(label);
+      mapApproxNote.classList.add("show");
+    }
   }
 
   function scheduleReverseGeocode() {
     clearTimeout(geocodeTimer);
+    selectedLocation = null;
     mapConfirmBtn.disabled = true;
-    mapAddressTitle.textContent = "Locating\u2026";
+    mapAddressTitle.textContent = "Locating…";
     mapAddressSub.textContent = "";
-    markLocationApprox(false);
-    geocodeTimer = setTimeout(reverseGeocodeCenter, 700);
+    renderPinRow();
+    geocodeTimer = setTimeout(reverseGeocodeCenter, 600);
   }
 
-  function fetchWithTimeout(url, ms) {
-    var controller = new AbortController();
-    var timer = setTimeout(function () { controller.abort(); }, ms || 7000);
-    return fetch(url, { signal: controller.signal }).finally(function () { clearTimeout(timer); });
-  }
-
-  var GEOCODE_CONTACT = "vasistanaturals@gmail.com";
+  function uniq(arr) { var s = {}; return arr.filter(function (x) { x = (x || "").trim(); if (!x || s[x.toLowerCase()]) return false; s[x.toLowerCase()] = 1; return true; }); }
 
   function reverseGeocodeCenter() {
     if (!leafletMap) return;
-    var center = leafletMap.getCenter();
+    var center = leafletMap.getCenter(), seq = ++geoSeq;
 
-    function applyResult(title, sub, city, pincode, full, approx) {
-      selectedLocation = { full: full, city: city, pincode: pincode, lat: center.lat, lng: center.lng };
+    function finish(title, sub, info, full) {
+      if (seq !== geoSeq) return;
       mapAddressTitle.textContent = title;
       mapAddressSub.textContent = sub;
+      selectedLocation = { full: full, city: info.city, pincode: info.postcode || "", verified: false, choices: [], lat: center.lat, lng: center.lng };
       mapConfirmBtn.disabled = false;
-      markLocationApprox(!!approx);
+      renderPinRow();
+      resolvePincode(info).then(function (res) {
+        if (seq !== geoSeq || !selectedLocation) return;
+        selectedLocation.pincode = res.pin; selectedLocation.verified = res.verified; selectedLocation.choices = res.choices;
+        renderPinRow();
+      });
     }
 
-    var nomUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + center.lat +
-                 "&lon=" + center.lng + "&zoom=18&addressdetails=1&email=" + encodeURIComponent(GEOCODE_CONTACT);
-    fetchWithTimeout(nomUrl, 6000)
-      .then(function (r) { if (!r.ok) throw new Error("bad status " + r.status); return r.json(); })
-      .then(function (data) {
-        var addr = data.address || {};
-        var title = addr.amenity || addr.building || addr.road || addr.suburb || addr.neighbourhood || "Selected location";
-        var parts = [addr.road, addr.suburb || addr.neighbourhood, addr.village || addr.town || addr.city, addr.state, addr.postcode].filter(Boolean);
-        var sub = parts.join(", ") || data.display_name || "";
-        applyResult(title, sub,
-          addr.city || addr.town || addr.village || addr.suburb || addr.neighbourhood || "",
-          addr.postcode || "",
-          data.display_name || (title + (sub ? ", " + sub : "")), true);
-      })
-      .catch(function () {
-        var bdcUrl = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + center.lat +
-                     "&longitude=" + center.lng + "&localityLanguage=en";
-        return fetchWithTimeout(bdcUrl, 6000)
-          .then(function (r) { if (!r.ok) throw new Error("bad status " + r.status); return r.json(); })
-          .then(function (data) {
-            var title = data.locality || data.city || data.principalSubdivision || "Selected location";
-            var parts = [
-              data.locality && data.locality !== title ? data.locality : null,
-              data.city && data.city !== title ? data.city : null,
-              data.principalSubdivision, data.postcode, data.countryName
-            ].filter(Boolean);
-            var sub = parts.join(", ");
-            applyResult(title, sub, data.city || data.locality || "", data.postcode || "", [title, sub].filter(Boolean).join(", "), true);
-          });
-      })
-      .catch(function () {
-        selectedLocation = { full: "", city: "", pincode: "", lat: center.lat, lng: center.lng };
-        mapAddressTitle.textContent = "Couldn't auto-detect address";
-        mapAddressSub.textContent = "That's OK \u2014 confirm this pin and type your address below.";
-        mapConfirmBtn.disabled = false;
-        markLocationApprox(false);
+    var nomUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + center.lat + "&lon=" + center.lng +
+                 "&zoom=18&addressdetails=1&accept-language=en&email=" + encodeURIComponent(GEOCODE_CONTACT);
+    fetchJSON(nomUrl, 7000).then(function (data) {
+      var a = data.address || {};
+      var city = a.city || a.town || a.municipality || a.village || a.county || a.state_district || "";
+      var areaNames = uniq([a.neighbourhood, a.suburb, a.quarter, a.residential, a.city_district, a.village, a.hamlet]);
+      var line1 = uniq([a.house_number, (data.name && data.name !== a.road) ? data.name : "", a.road]);
+      var full = uniq(line1.concat(areaNames.slice(0, 2))).join(", ");
+      var title = (data.name && data.name !== a.road ? data.name : "") || a.road || areaNames[0] || "Selected location";
+      var sub = uniq([a.road !== title ? a.road : "", areaNames[0], city, a.state]).join(", ");
+      finish(title, sub, { postcode: a.postcode || "", state: a.state || "", city: city, district: a.state_district || a.county || "", areas: areaNames }, full || data.display_name || title);
+    }).catch(function () {
+      return fetchJSON("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + center.lat +
+                       "&longitude=" + center.lng + "&localityLanguage=en", 7000).then(function (d) {
+        var title = d.locality || d.city || d.principalSubdivision || "Selected location";
+        var sub = uniq([d.locality, d.city, d.principalSubdivision]).join(", ");
+        finish(title, sub, { postcode: d.postcode || "", state: d.principalSubdivision || "", city: d.city || d.locality || "", district: "", areas: uniq([d.locality]) }, uniq([d.locality, d.city]).join(", "));
       });
+    }).catch(function () {
+      if (seq !== geoSeq) return;
+      selectedLocation = { full: "", city: "", pincode: "", verified: false, choices: [], lat: center.lat, lng: center.lng };
+      mapAddressTitle.textContent = "Couldn't auto-detect address";
+      mapAddressSub.textContent = "That's OK — confirm this pin and type your address below.";
+      mapConfirmBtn.disabled = false;
+      renderPinRow();
+    });
+  }
+
+  /* ----- current location: keeps listening for a few seconds and uses the most accurate reading ----- */
+  function stopLocating() {
+    if (geoWatch !== null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+    mapCurrentLocBtn.disabled = false;
+  }
+  function locateMe() {
+    if (!navigator.geolocation || !leafletMap) {
+      alert("Your browser can't share its location. Please search your area above.");
+      return;
+    }
+    stopLocating();
+    mapCurrentLocBtn.disabled = true;
+    mapAddressTitle.textContent = "Finding your exact location…";
+    mapAddressSub.textContent = "Keep GPS on for the best accuracy";
+    var best = null, timer = null;
+    function done() {
+      clearTimeout(timer); stopLocating();
+      if (best) mapAddressSub.textContent = "";
+      scheduleReverseGeocode();
+    }
+    geoWatch = navigator.geolocation.watchPosition(function (pos) {
+      if (!best || pos.coords.accuracy < best.coords.accuracy) {
+        best = pos;
+        var ll = [pos.coords.latitude, pos.coords.longitude];
+        leafletMap.setView(ll, 18, { animate: false });
+        if (accCircle) accCircle.remove();
+        accCircle = L.circle(ll, { radius: pos.coords.accuracy, color: "#2f8a63", weight: 1, fillColor: "#2f8a63", fillOpacity: 0.12 }).addTo(leafletMap);
+      }
+      if (pos.coords.accuracy <= 25) done();
+    }, function () {
+      clearTimeout(timer); stopLocating();
+      scheduleReverseGeocode();
+      alert("Couldn't get your location. Please allow location access, or search your area and move the pin.");
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    timer = setTimeout(done, 9000);
   }
 
   function openMapModal() {
     mapModal.classList.add("open");
     document.body.style.overflow = "hidden";
-    var firstOpen = !leafletMap;
     ensureMap();
     setTimeout(function () {
       if (!leafletMap) return;
       leafletMap.invalidateSize();
-      if (firstOpen && navigator.geolocation) {
-        mapAddressTitle.textContent = "Finding your location\u2026";
-        navigator.geolocation.getCurrentPosition(function (pos) {
-          leafletMap.setView([pos.coords.latitude, pos.coords.longitude], 17);
-        }, function () { scheduleReverseGeocode(); }, { enableHighAccuracy: true, timeout: 6000 });
-      } else {
-        scheduleReverseGeocode();
-      }
+      var lat = parseFloat(custLat.value), lng = parseFloat(custLng.value);
+      if (!isNaN(lat) && !isNaN(lng)) { leafletMap.setView([lat, lng], 18, { animate: false }); scheduleReverseGeocode(); }
+      else if (navigator.geolocation) locateMe();
+      else scheduleReverseGeocode();
     }, 60);
   }
-
   function closeMapModal() {
+    stopLocating(); hideSuggest();
     mapModal.classList.remove("open");
     document.body.style.overflow = "";
   }
 
-  function doMapSearch() {
-    var q = mapSearchInput.value.trim();
-    if (!q || !leafletMap) return;
-    fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&q=" + encodeURIComponent(q) + "&limit=1&countrycodes=in")
-      .then(function (r) { return r.json(); })
-      .then(function (results) {
-        if (results && results[0]) leafletMap.setView([parseFloat(results[0].lat), parseFloat(results[0].lon)], 16);
-      });
+  /* ----- search with suggestions ----- */
+  var suggestTimer = null, suggestSeq = 0;
+  function hideSuggest() { mapSuggest.hidden = true; mapSuggest.innerHTML = ""; }
+  function pickPlace(item) {
+    hideSuggest();
+    mapSearchInput.value = item.title;
+    leafletMap.setView([item.lat, item.lng], 17, { animate: false });
+    scheduleReverseGeocode();
   }
+  function showSuggest(list) {
+    mapSuggest.innerHTML = "";
+    var items = list.map(function (r) {
+      var parts = String(r.display_name || "").split(",").map(function (x) { return x.trim(); });
+      return { title: r.name || parts[0], sub: parts.slice(1, 4).join(", "), lat: parseFloat(r.lat), lng: parseFloat(r.lon) };
+    });
+    if (!items.length) {
+      var none = document.createElement("div"); none.className = "ms-none"; none.textContent = "No places found. Try a nearby landmark or area name.";
+      mapSuggest.appendChild(none); mapSuggest.hidden = false; return items;
+    }
+    items.forEach(function (it) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "ms-item";
+      var t = document.createElement("b"); t.textContent = it.title;
+      var s = document.createElement("small"); s.textContent = it.sub;
+      b.appendChild(t); b.appendChild(s);
+      b.addEventListener("click", function () { pickPlace(it); });
+      mapSuggest.appendChild(b);
+    });
+    mapSuggest.hidden = false;
+    return items;
+  }
+  function searchPlaces(q, thenPickFirst) {
+    var seq = ++suggestSeq;
+    var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&accept-language=en" +
+              "&viewbox=77.2,19.6,81.0,15.8&q=" + encodeURIComponent(q) + "&email=" + encodeURIComponent(GEOCODE_CONTACT);
+    fetchJSON(url, 8000).then(function (list) {
+      if (seq !== suggestSeq) return;
+      var items = showSuggest(list || []);
+      if (thenPickFirst && items.length) pickPlace(items[0]);
+    }).catch(function () { if (seq === suggestSeq) hideSuggest(); });
+  }
+  mapSearchInput.addEventListener("input", function () {
+    clearTimeout(suggestTimer);
+    var q = mapSearchInput.value.trim();
+    if (q.length < 3) { hideSuggest(); return; }
+    suggestTimer = setTimeout(function () { searchPlaces(q, false); }, 450);
+  });
+  mapSearchInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); var q = mapSearchInput.value.trim(); if (q) searchPlaces(q, true); }
+  });
+  mapSearchBtn.addEventListener("click", function () { var q = mapSearchInput.value.trim(); if (q) searchPlaces(q, true); });
 
   mapPickBtn.addEventListener("click", openMapModal);
   mapBackBtn.addEventListener("click", closeMapModal);
-  mapSearchBtn.addEventListener("click", doMapSearch);
-  mapSearchInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { e.preventDefault(); doMapSearch(); }
-  });
-
-  mapCurrentLocBtn.addEventListener("click", function () {
-    if (!navigator.geolocation || !leafletMap) return;
-    mapCurrentLocBtn.disabled = true;
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      leafletMap.setView([pos.coords.latitude, pos.coords.longitude], 17);
-      mapCurrentLocBtn.disabled = false;
-    }, function () {
-      mapCurrentLocBtn.disabled = false;
-      var msg = "Couldn't get your current location. Please allow location access or search above.";
-      alert(window.VasistaI18n ? window.VasistaI18n.t(msg) : msg);
-    }, { enableHighAccuracy: true, timeout: 8000 });
-  });
+  mapCurrentLocBtn.addEventListener("click", locateMe);
 
   mapConfirmBtn.addEventListener("click", function () {
     if (!selectedLocation) return;
@@ -633,12 +772,36 @@
     custLng.value = selectedLocation.lng;
     ["field-address", "field-city", "field-pincode"].forEach(function (id) { setFieldInvalid(id, false); });
     if (!document.querySelector(".d-field.invalid")) deliveryErrorBanner.classList.remove("show");
+    showPinHint();
     closeMapModal();
   });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && mapModal.classList.contains("open")) closeMapModal();
   });
+
+  /* ----- pincode box: confirm what was typed and fill the city ----- */
+  var pinHint = document.createElement("small");
+  pinHint.className = "pin-hint";
+  custFields.pincode.insertAdjacentElement("afterend", pinHint);
+  function showPinHint() {
+    var v = custFields.pincode.value.trim();
+    pinHint.className = "pin-hint"; pinHint.textContent = "";
+    if (!/^\d{6}$/.test(v)) return;
+    lookupPincode(v).then(function (r) {
+      if (!r || custFields.pincode.value.trim() !== v) return;
+      if (r.ok) {
+        var p = r.places[0];
+        pinHint.textContent = "✓ " + r.places.slice(0, 2).map(function (x) { return x.name; }).join(", ") + " · " + p.district + ", " + p.state;
+        pinHint.className = "pin-hint ok";
+        if (!custFields.city.value.trim()) custFields.city.value = p.district;
+      } else {
+        pinHint.textContent = "We couldn't find this pincode. Please check it.";
+        pinHint.className = "pin-hint warn";
+      }
+    });
+  }
+  custFields.pincode.addEventListener("input", showPinHint);
 
   /* ---------- Delivery / Pickup choice + hide "Pay via UPI" ---------- */
   (function setupFulfilment() {
