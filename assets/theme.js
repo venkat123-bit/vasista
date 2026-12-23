@@ -4,9 +4,10 @@
   document.documentElement.setAttribute("data-theme", "dark");
 
   // Snow settings: change these numbers to taste.
-  var AREA_PER_FLAKE = 18000; // bigger = fewer flakes
-  var MAX_FLAKES = 80;
+  var AREA_PER_FLAKE = 6500; // bigger = fewer flakes
+  var MAX_FLAKES = 180;
   var MIN_SPEED = 14, MAX_SPEED = 34; // pixels per second
+  var PILE_HEIGHT = 11; // snow resting on the phone's bottom bar, in pixels (0 = none)
 
   function startSnow() {
     // No snow for visitors who turned off animations on their device.
@@ -21,8 +22,8 @@
 
     function rand(a, b) { return a + Math.random() * (b - a); }
     function makeFlake(y) {
-      return { x: rand(0, w), y: y, r: rand(1, 2.8), speed: rand(MIN_SPEED, MAX_SPEED),
-               sway: rand(6, 18), phase: rand(0, 6.28), alpha: rand(0.35, 0.8) };
+      return { x: rand(0, w), y: y, r: rand(1.2, 3.4), speed: rand(MIN_SPEED, MAX_SPEED),
+               sway: rand(6, 18), phase: rand(0, 6.28), alpha: rand(0.45, 0.9) };
     }
     function resize() {
       var ratio = window.devicePixelRatio || 1;
@@ -32,6 +33,24 @@
       var count = Math.min(MAX_FLAKES, Math.round(w * h / AREA_PER_FLAKE));
       while (flakes.length < count) flakes.push(makeFlake(rand(0, h)));
       flakes.length = count;
+    }
+    // Soft snow layer that floats along the top edge of the bottom bar.
+    function drawPile(t) {
+      var bar = document.querySelector(".bn"), menu = document.querySelector(".bp");
+      if (!PILE_HEIGHT || !bar || (menu && getComputedStyle(menu).display !== "none")) return;
+      var box = bar.getBoundingClientRect();
+      if (!box.height) return; // bar is hidden on computers
+      var top = box.top + 2;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.moveTo(0, top);
+      for (var x = 0; x <= w + 6; x += 6) {
+        var bumps = 0.65 + 0.22 * Math.sin(x * 0.045 + t * 0.7) + 0.13 * Math.sin(x * 0.11 - t * 0.5);
+        ctx.lineTo(x, top - PILE_HEIGHT * bumps);
+      }
+      ctx.lineTo(w + 6, top);
+      ctx.closePath();
+      ctx.fill();
     }
     function draw(now) {
       var dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
@@ -48,6 +67,7 @@
         ctx.arc(f.x + Math.sin(f.phase) * f.sway, f.y, f.r, 0, 6.28);
         ctx.fill();
       }
+      drawPile(now / 1000);
       requestAnimationFrame(draw);
     }
     window.addEventListener("resize", resize);
