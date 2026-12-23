@@ -12,7 +12,7 @@
     -webkit-backdrop-filter:none; backdrop-filter:none;
     box-shadow:0 10px 24px rgba(8,36,25,.28);
   }
-  html[data-theme="dark"] .navbar{ background:#0b2a1e !important; }
+  html[data-theme="dark"] .navbar{ background:#000 !important; }
   .nav-brand{ flex:1 1 auto; min-width:0; gap:7px; }
   .nav-brand img{ width:38px; height:38px; box-shadow:0 0 0 2px rgba(255,248,230,.9); }
   .navbar .nav-brand-text{ color:#fff; font-size:1.3rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }

@@ -3,15 +3,15 @@
 .theme-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 html[data-theme="dark"]{color-scheme:dark;
-  --cream:#0e1612;--cream-line:#27382f;--paper:#15211b;--ink:#ece6d3;
-  --green-deep:#2f8a63;--green-darker:#07120d;--maroon:#c4485a;--maroon-deep:#a33445}
-html[data-theme="dark"] body{background:radial-gradient(900px 500px at 100% 0%,rgba(201,163,75,.07),transparent 60%),var(--cream)}
+  --cream:#000000;--cream-line:#262626;--paper:#0e0e0e;--ink:#ece6d3;
+  --green-deep:#2f8a63;--green-darker:#000000;--maroon:#c4485a;--maroon-deep:#a33445}
+html[data-theme="dark"] body{background:#000}
 html[data-theme="dark"] .navbar,
 html[data-theme="dark"] .nh-search,
 html[data-theme="dark"] .d-field input,
 html[data-theme="dark"] .d-field textarea{background:var(--paper);color:var(--ink)}
 html[data-theme="dark"] .nh-search input{color:var(--ink)}
-html[data-theme="dark"] .nh-hero{background:linear-gradient(100deg,#101c16 0%,var(--paper) 60%)}
+html[data-theme="dark"] .nh-hero{background:linear-gradient(100deg,#000 0%,var(--paper) 60%)}
 html[data-theme="dark"] .nh-badge,
 html[data-theme="dark"] .nh-feat i{background:#1f3a2e;color:#8fd1b0}
 html[data-theme="dark"] .nh-sub{color:#cfc9b5}
@@ -27,12 +27,12 @@ html[data-theme="dark"] .rv-meta,
 html[data-theme="dark"] .rv-note,
 html[data-theme="dark"] .rv-empty{color:#b9b3a0}
 /* chatbot */
-html[data-theme="dark"] .vc-box{background:#15211b;border-color:#27382f}
-html[data-theme="dark"] .vc-m.bot{background:#1f2e26;color:#ece6d3}
+html[data-theme="dark"] .vc-box{background:#0e0e0e;border-color:#262626}
+html[data-theme="dark"] .vc-m.bot{background:#1a1a1a;color:#ece6d3}
 html[data-theme="dark"] .vc-m a{color:#e3c274}
-html[data-theme="dark"] .vc-in{border-color:#27382f}
-html[data-theme="dark"] .vc-in input{background:#0e1612;color:#ece6d3;border-color:#27382f}
-html[data-theme="dark"] .vc-chips button{background:#15211b;color:#ece6d3}
+html[data-theme="dark"] .vc-in{border-color:#262626}
+html[data-theme="dark"] .vc-in input{background:#000;color:#ece6d3;border-color:#262626}
+html[data-theme="dark"] .vc-chips button{background:#0e0e0e;color:#ece6d3}
 
 /* text that is light-on-dark in light mode must stay light */
 html[data-theme="dark"] .topbar{color:#f7f1e3}
@@ -58,3 +58,40 @@ html[data-theme="dark"] .nh-copy h1{color:#eaf3ec}
   .nav-brand-text{white-space:nowrap;font-size:1.15rem}
   .nav-brand-text small{font-size:.5rem;letter-spacing:.1em}
 }
+
+/* ---------- black theme extras ---------- */
+html[data-theme="dark"]{background:#000}
+html[data-theme="dark"] .navbar,
+html[data-theme="dark"] .footer,
+html[data-theme="dark"] footer{background:#000 !important}
+html[data-theme="dark"] .hero{background:linear-gradient(160deg,rgba(0,0,0,.9),rgba(0,0,0,.96)),url("hero-collage.jpg") center/cover no-repeat}
+html[data-theme="dark"] .item-table tbody tr:nth-child(even){background:#141414}
+html[data-theme="dark"] .item-table tbody tr:hover{background:#1f1f1f}
+html[data-theme="dark"] .bp,
+html[data-theme="dark"] .pm-chip,
+html[data-theme="dark"] .mp-chip,
+html[data-theme="dark"] .legal .biz,
+html[data-theme="dark"] .d-field.invalid input{background:#0e0e0e;color:#ece6d3}
+
+/* snow sits on top but never blocks taps or clicks */
+#snow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2000}
+@media print{#snow{display:none}}
+
+/* readable text on black */
+html[data-theme="dark"] :is(.why-card p,.video-caption,.breadcrumb,.breadcrumb a,.delivery-sub,.upi-note,.map-confirm-label,.map-address-sub,.cta-note,.card-grams,.auth-lede,.no-results,.cart-empty p,.ci-size,.cs-row,.cart-row-name small,.cart-row-qty,.legal,.legal .updated,.contact-card p,.contact-card a,.lg-lede,.lg-links,.lg-divider){color:#bdb8a8}
+html[data-theme="dark"] main p[style*="color:#"],
+html[data-theme="dark"] section p[style*="color:#"],
+html[data-theme="dark"] div p[style*="color:#"]{color:#cfc9b5 !important}
+html[data-theme="dark"] :is(.lg-card h1,.lg-card h2,.lg-card .d-field label,.lg-google,.lg-alt,.lg-phone span){color:#ece6d3}
+html[data-theme="dark"] :is(.lg-links a,.lg-eye){color:#8fd1b0}
+
+/* phone bottom bar and account menu */
+html[data-theme="dark"] .bn{background:#000;border-top:1px solid #262626}
+html[data-theme="dark"] .bn a{color:#bdb8a8}
+html[data-theme="dark"] .bn a.on{color:#8fd1b0}
+html[data-theme="dark"] .bn a.on .bn-ic{background:#2f8a63;color:#fff}
+html[data-theme="dark"] .bp{background:#000}
+html[data-theme="dark"] :is(.bp-x,.bp-who,.bp-list a,.bp-list button,.bp-call,.bp-call i,.bp-call b,.bp-call small,.bp-brand span){color:#ece6d3}
+html[data-theme="dark"] .bp-call,
+html[data-theme="dark"] .bp-call i{border-color:#333}
+html[data-theme="dark"] .hdr-ic{color:#ece6d3;background:#161616}
