@@ -1,4 +1,4 @@
-// Shared product catalogue + pricing rules. Used by the Products page (order.js)
+ // Shared product catalogue + pricing rules. Used by the Products page (order.js)
 // and the Cart page (cart.js), so prices and images are defined in one place.
 (function () {
   var P = "assets/products/";
@@ -15,16 +15,16 @@
     { name: "Dasa Dinusulu", grams: "500g", price: 550,  cat: "crunch", img: CRUNCH },
     { name: "Dasa Dinusulu", grams: "1kg",  price: 1000, cat: "crunch", img: CRUNCH },
     { name: "Multi Millet Chips", grams: "80g", price: 120, cat: "chips", img: MILLET, imgs: [MILLET, P + "multi-millet-chips-label.jpg"] },
-    { name: "Multi Millet Chips", grams: "50g", price: 75, cat: "chips", img: MILLET, imgs: [MILLET, P + "multi-millet-chips-label.jpg"] },
+    { name: "Multi Millet Chips", grams: "50g", price: 64, cat: "chips", img: MILLET, imgs: [MILLET, P + "multi-millet-chips-label.jpg"] },
     { name: "Oats Chips",   grams: "80g", price: 120, cat: "chips", img: OATS, imgs: [OATS, P + "oats-chips-label.jpg"] },
-    { name: "Oats Chips",   grams: "50g", price: 75, cat: "chips", img: OATS, imgs: [OATS, P + "oats-chips-label.jpg"] },
+    { name: "Oats Chips",   grams: "50g", price: 64, cat: "chips", img: OATS, imgs: [OATS, P + "oats-chips-label.jpg"] },
     { name: "Quinoa Chips", grams: "80g", price: 120, cat: "chips", img: QUINOA, imgs: [QUINOA, P + "quinoa-chips-label.jpg"] },
-    { name: "Quinoa Chips", grams: "50g", price: 75, cat: "chips", img: QUINOA, imgs: [QUINOA, P + "quinoa-chips-label.jpg"] },
+    { name: "Quinoa Chips", grams: "50g", price: 64, cat: "chips", img: QUINOA, imgs: [QUINOA, P + "quinoa-chips-label.jpg"] },
     { name: "Ragi Chips",   grams: "80g", price: 120, cat: "chips", img: RAGI, imgs: [RAGI, P + "ragi-chips-label.jpg"] },
-    { name: "Ragi Chips",   grams: "50g", price: 75, cat: "chips", img: RAGI, imgs: [RAGI, P + "ragi-chips-label.jpg"] },
-    { name: "Mexican Bites", grams: "100g", price: 120, cat: "mixes", img: P + "crunch-mix-bowl.jpg", imgs: [P + "crunch-mix-bowl.jpg", P + "mexican-bites-label.jpg"] },
+    { name: "Ragi Chips",   grams: "50g", price: 64, cat: "chips", img: RAGI, imgs: [RAGI, P + "ragi-chips-label.jpg"] },
+    { name: "Mexican Bites", grams: "100g", price: 104, cat: "mixes", img: P + "crunch-mix-bowl.jpg", imgs: [P + "crunch-mix-bowl.jpg", P + "mexican-bites-label.jpg"] },
     { name: "Quinoa Flakes Mix", grams: "100g", price: 120, cat: "mixes", img: P + "mexican-bites-bowl.jpg" },
-    { name: "Pro Beans",     grams: "100g", price: 120, cat: "nuts",  img: P + "roasted-soy-beans.jpg", imgs: [P + "roasted-soy-beans.jpg", P + "pro-beans-label.jpg"] },
+    { name: "Pro Beans",     grams: "100g", price: 104, cat: "nuts",  img: P + "roasted-soy-beans.jpg", imgs: [P + "roasted-soy-beans.jpg", P + "pro-beans-label.jpg"] },
     { name: "Nutri Grain Mix", grams: "200g", price: 150, cat: "mixes", img: P + "pea-millet-mixture.jpg" },
     { name: "Millet Mixture (Puff)", grams: "250g", price: 150, cat: "mixes", img: P + "millet-mixture-puff.jpg" },
     { name: "Mexican Bites", grams: "200g", price: 250, cat: "mixes", img: P + "crunch-mix-bowl.jpg", imgs: [P + "crunch-mix-bowl.jpg", P + "mexican-bites-label.jpg"] },
@@ -55,3 +55,4 @@
     discountPercent: discountPercent, unitPriceFor: unitPriceFor
   };
 })();
+
