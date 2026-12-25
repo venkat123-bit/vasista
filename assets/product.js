@@ -109,7 +109,10 @@
   }
   function refresh() {
     var v = variants[cur];
-    $("pd-price").textContent = C.rupee(v.price);
+    $("pd-price").innerHTML = v.was
+        ? '<s style="opacity:.55;font-size:.7em">' + C.rupee(v.was) + '</s> ' + C.rupee(v.price) +
+          ' <small>' + Math.round((v.was - v.price) * 100 / v.was) + '% off</small>'
+        : C.rupee(v.price);
     $("pd-qty").textContent = qty;
     var n = inCartQty(v);
     $("pd-incart").innerHTML = n ? 'In your cart: <b>' + n + ' &times; ' + esc(v.grams) + '</b> · <a href="/cart">View cart</a>' : "";

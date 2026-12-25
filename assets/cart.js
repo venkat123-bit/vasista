@@ -182,7 +182,10 @@
         ? '<img src="' + esc(r.img) + '" alt="' + esc(r.name) + '" loading="lazy">'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/></svg>';
       var unit = r.unit;
-      var price = r.pct > 0
+      var cp = window.VasistaCatalog.find(r.name, r.grams), was = cp && cp.was;
+      var price = was
+        ? '<span class="ci-now">' + rupee(unit) + '</span><span class="ci-old">' + rupee(was) + '</span><span class="ci-off">' + Math.round((was - unit) * 100 / was) + '% off</span>'
+        : r.pct > 0
         ? '<span class="ci-now">' + rupee(unit) + '</span><span class="ci-old">' + rupee(r.base) + '</span><span class="ci-off">' + r.pct + '% off</span>'
         : '<span class="ci-now">' + rupee(unit) + '</span>';
       return '<article class="cart-item" data-i="' + i + '">' +
