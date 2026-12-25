@@ -99,8 +99,8 @@
     var p = products[i], u = unitPriceFor(p.price, qty[i]);
     if (p.was) {
       return '<span class="price-old">' + rupee(p.was) + '</span>' +
-             '<span class="price-now">' + rupee(u.unit) + '</span>' +
-             '<span class="price-off">' + Math.round((p.was - u.unit) * 100 / p.was) + '% off</span>';
+             '<span class="price-now xmas-now">' + rupee(u.unit) + '</span>' +
+             '<span class="price-off xmas-off">' + Math.round((p.was - u.unit) * 100 / p.was) + '% off</span>';
     }
     if (u.pct > 0) {
       return '<span class="price-old">' + rupee(p.price) + '</span>' +

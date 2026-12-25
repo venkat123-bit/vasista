@@ -184,7 +184,7 @@
       var unit = r.unit;
       var cp = window.VasistaCatalog.find(r.name, r.grams), was = cp && cp.was;
       var price = was
-        ? '<span class="ci-now">' + rupee(unit) + '</span><span class="ci-old">' + rupee(was) + '</span><span class="ci-off">' + Math.round((was - unit) * 100 / was) + '% off</span>'
+        ? '<span class="ci-now xmas-now">' + rupee(unit) + '</span><span class="ci-old">' + rupee(was) + '</span><span class="ci-off xmas-off">' + Math.round((was - unit) * 100 / was) + '% off</span>'
         : r.pct > 0
         ? '<span class="ci-now">' + rupee(unit) + '</span><span class="ci-old">' + rupee(r.base) + '</span><span class="ci-off">' + r.pct + '% off</span>'
         : '<span class="ci-now">' + rupee(unit) + '</span>';

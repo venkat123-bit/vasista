@@ -14,14 +14,14 @@
     { name: "Dasa Dinusulu", grams: "300g", price: 299,  cat: "crunch", img: CRUNCH },
     { name: "Dasa Dinusulu", grams: "500g", price: 550,  cat: "crunch", img: CRUNCH },
     { name: "Dasa Dinusulu", grams: "1kg",  price: 1000, cat: "crunch", img: CRUNCH },
-    { name: "Multi Millet Chips", grams: "80g", price: 120, cat: "chips", img: MILLET, imgs: [MILLET, P + "multi-millet-chips-label.jpg"] },
     { name: "Multi Millet Chips", grams: "50g", price: 75, offer: 64, cat: "chips", img: MILLET, imgs: [MILLET, P + "multi-millet-chips-label.jpg"] },
-    { name: "Oats Chips",   grams: "80g", price: 120, cat: "chips", img: OATS, imgs: [OATS, P + "oats-chips-label.jpg"] },
+    { name: "Multi Millet Chips", grams: "80g", price: 120, cat: "chips", img: MILLET, imgs: [MILLET, P + "multi-millet-chips-label.jpg"] },
     { name: "Oats Chips",   grams: "50g", price: 75, offer: 64, cat: "chips", img: OATS, imgs: [OATS, P + "oats-chips-label.jpg"] },
-    { name: "Quinoa Chips", grams: "80g", price: 120, cat: "chips", img: QUINOA, imgs: [QUINOA, P + "quinoa-chips-label.jpg"] },
+    { name: "Oats Chips",   grams: "80g", price: 120, cat: "chips", img: OATS, imgs: [OATS, P + "oats-chips-label.jpg"] },
     { name: "Quinoa Chips", grams: "50g", price: 75, offer: 64, cat: "chips", img: QUINOA, imgs: [QUINOA, P + "quinoa-chips-label.jpg"] },
-    { name: "Ragi Chips",   grams: "80g", price: 120, cat: "chips", img: RAGI, imgs: [RAGI, P + "ragi-chips-label.jpg"] },
+    { name: "Quinoa Chips", grams: "80g", price: 120, cat: "chips", img: QUINOA, imgs: [QUINOA, P + "quinoa-chips-label.jpg"] },
     { name: "Ragi Chips",   grams: "50g", price: 75, offer: 64, cat: "chips", img: RAGI, imgs: [RAGI, P + "ragi-chips-label.jpg"] },
+    { name: "Ragi Chips",   grams: "80g", price: 120, cat: "chips", img: RAGI, imgs: [RAGI, P + "ragi-chips-label.jpg"] },
     { name: "Mexican Bites", grams: "100g", price: 120, offer: 104, cat: "mixes", img: P + "crunch-mix-bowl.jpg", imgs: [P + "crunch-mix-bowl.jpg", P + "mexican-bites-label.jpg"] },
     { name: "Quinoa Flakes Mix", grams: "100g", price: 120, cat: "mixes", img: P + "mexican-bites-bowl.jpg" },
     { name: "Pro Beans",     grams: "100g", price: 120, offer: 104, cat: "nuts",  img: P + "roasted-soy-beans.jpg", imgs: [P + "roasted-soy-beans.jpg", P + "pro-beans-label.jpg"] },
@@ -56,6 +56,14 @@
       if (products[i].name === name && products[i].grams === grams) return products[i];
     }
     return null;
+  }
+
+  // Red highlight for offer prices on every page.
+  if (typeof document !== "undefined") {
+    var css = document.createElement("style");
+    css.textContent = ".xmas-now{color:#ff3b3b!important;font-weight:800!important}" +
+      ".xmas-off{background:#d9141f!important;color:#fff!important;font-weight:700;padding:2px 8px;border-radius:99px;display:inline-block}";
+    document.head.appendChild(css);
   }
 
   window.VasistaCatalog = {
